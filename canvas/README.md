@@ -42,6 +42,11 @@ python3 -m http.server 8000
 - Export the threat model to markdown, as a download or copied
   to the clipboard. The markdown matches what the Python report
   writes, heading, scorecard table, threats table, and all.
+- Print it, or save it as a PDF. The Print / save as PDF button
+  opens the print dialog over a dedicated print document with
+  the same content as the markdown export. The questionnaire
+  and the buttons never print. See
+  [docs/pdf-export.md](../docs/pdf-export.md).
 - Share a link. The Share link button encodes the current spec
   as base64url JSON in the URL hash and copies the link. Whoever
   opens that link sees the same spec and the same threat model.

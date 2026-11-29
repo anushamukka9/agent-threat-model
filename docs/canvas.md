@@ -39,6 +39,12 @@ off, or absent.
   line, scorecard table, threats table, then one section per
   threat with mitigations and companion tools. A clean spec
   exports the no-threats line instead of the tables of threats.
+- **Print / save as PDF** opens the browser print dialog over a
+  dedicated print document that carries the same content as the
+  markdown export. The questionnaire and buttons never print.
+  Choose Save as PDF in the dialog to get a PDF file. The full
+  story, including the Python `to_html()` route, is in
+  [pdf-export.md](pdf-export.md).
 - **Copy spec JSON** copies the spec the questionnaire built,
   and the spec box also accepts a pasted spec through
   **Load spec JSON**.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 from collections import Counter
 from dataclasses import dataclass, field
@@ -154,6 +155,87 @@ class ThreatModel:
         lines.append("")
         return "\n".join(lines)
 
+    def to_html(self) -> str:
+        """The report as one standalone, print-friendly HTML page.
+
+        The content matches to_markdown() section for section:
+        title, summary line, scorecard table, threats table, then
+        one section per threat. Open the page in a browser and use
+        Print, then Save as PDF, to get a PDF: the embedded print
+        stylesheet keeps it black on white, gives tables borders,
+        and tries not to split a threat across pages. There is no
+        PDF library and no network call involved. Every value from
+        the spec is HTML-escaped.
+        """
+        esc = _esc_text
+        lines = [
+            "<!DOCTYPE html>",
+            '<html lang="en">',
+            "<head>",
+            '<meta charset="utf-8">',
+            f"<title>Threat model: {esc(self.architecture_name)}</title>",
+            "<style>",
+            _HTML_STYLE,
+            "</style>",
+            "</head>",
+            "<body>",
+            f"<h1>Threat model: {esc(self.architecture_name)}</h1>",
+            f"<p>{esc(self.summary_line())}</p>",
+            '<p class="screen-note">To save this report as a PDF, '
+            "print this page from your browser and choose Save as PDF.</p>",
+            "<h2>Scorecard</h2>",
+            "<table>",
+            "<thead><tr><th>Dimension</th><th>Score</th><th>Grade</th></tr></thead>",
+            "<tbody>",
+        ]
+        for d in self.scorecard.dimensions:
+            lines.append(
+                f"<tr><td>{esc(d.name)}</td><td>{d.score}/100</td><td>{esc(d.grade)}</td></tr>"
+            )
+        lines.append(
+            f"<tr><td><strong>overall</strong></td>"
+            f"<td><strong>{self.scorecard.overall}/100</strong></td><td></td></tr>"
+        )
+        lines += ["</tbody>", "</table>", "<h2>Threats</h2>"]
+        if not self.threats:
+            lines.append("<p>No threats found for this spec.</p>")
+            lines += ["</body>", "</html>"]
+            return "\n".join(lines) + "\n"
+        lines += [
+            "<table>",
+            "<thead><tr><th>ID</th><th>Severity</th><th>STRIDE</th>"
+            "<th>Threat</th><th>Evidence</th></tr></thead>",
+            "<tbody>",
+        ]
+        for t in self.threats:
+            lines.append(
+                f"<tr><td>{esc(t.id)}</td><td>{esc(t.severity)}</td>"
+                f"<td>{esc(t.stride)}</td><td>{esc(t.title)}</td>"
+                f"<td>{esc(t.evidence)}</td></tr>"
+            )
+        lines.append("</tbody>")
+        lines.append("</table>")
+        for t in self.threats:
+            lines.append('<section class="threat">')
+            lines.append(f"<h3>{esc(t.id)}: {esc(t.title)}</h3>")
+            lines.append(f"<p>Severity: {esc(t.severity)}. STRIDE: {esc(t.stride)}.</p>")
+            lines.append(f"<p>{esc(t.description)}</p>")
+            lines.append(f"<p>Evidence: {esc(t.evidence)}</p>")
+            lines.append("<p>Mitigations:</p>")
+            lines.append("<ul>")
+            for m in t.mitigations:
+                lines.append(f"<li>{esc(m)}</li>")
+            lines.append("</ul>")
+            if t.companions:
+                lines.append("<p>Companion tools:</p>")
+                lines.append("<ul>")
+                for c in t.companions:
+                    lines.append(f"<li>{esc(c.repo)}: {esc(c.helps)}</li>")
+                lines.append("</ul>")
+            lines.append("</section>")
+        lines += ["</body>", "</html>"]
+        return "\n".join(lines) + "\n"
+
     def to_text(self) -> str:
         lines = [f"Threat model: {self.architecture_name}", self.summary_line(), ""]
         lines.append("Scorecard:")
@@ -169,6 +251,35 @@ class ThreatModel:
             for m in t.mitigations:
                 lines.append(f"  mitigation: {m}")
         return "\n".join(lines) + "\n"
+
+
+def _esc_text(value: str) -> str:
+    """Escape a value for HTML element text.
+
+    Quotes are left alone: every interpolation in to_html() is
+    element text, never an attribute, and keeping apostrophes
+    readable keeps the page text identical to the markdown text.
+    """
+    return html.escape(value, quote=False)
+
+
+_HTML_STYLE = """\
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #111827; max-width: 52rem; margin: 2rem auto; padding: 0 1rem;
+  line-height: 1.5; }
+table { border-collapse: collapse; width: 100%; margin: 0.75rem 0 1.25rem; }
+th, td { border: 1px solid #9ca3af; padding: 0.35rem 0.55rem;
+  text-align: left; vertical-align: top; font-size: 0.92rem; }
+section.threat { border-top: 1px solid #d1d5db; margin-top: 1.25rem; }
+h3 { margin-bottom: 0.3rem; }
+.screen-note { color: #4b5563; font-size: 0.88rem; }
+@media print {
+  body { margin: 0; max-width: none; }
+  .screen-note { display: none; }
+  section.threat { break-inside: avoid; }
+  table { break-inside: auto; }
+}
+@page { margin: 18mm 15mm; }"""
 
 
 def build_threat_model(arch: Architecture) -> ThreatModel:

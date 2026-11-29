@@ -83,6 +83,19 @@ def test_index_html_references_engine_and_controls():
     assert "Load model JSON" in text
 
 
+def test_index_html_has_print_pdf_export():
+    text = (CANVAS / "index.html").read_text(encoding="utf-8")
+    assert 'id="print-pdf"' in text
+    assert "Print / save as PDF" in text
+    assert 'id="print-doc"' in text
+    assert "@media print" in text
+    assert "renderPrintDoc" in text
+    assert "window.print()" in text
+    # The print stylesheet hides the app and shows only the print doc.
+    assert "main { display: none; }" in text
+    assert "#print-doc { display: block;" in text
+
+
 def test_no_em_dash_in_canvas_files():
     paths = [
         CANVAS / "index.html",
