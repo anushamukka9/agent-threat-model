@@ -126,6 +126,25 @@
   code { background: #f3f4f6; padding: 0.1rem 0.3rem; border-radius: 4px; font-size: 0.85em; }
   footer { color: var(--muted); font-size: 0.85rem; margin-top: 2rem; max-width: 52rem; }
   footer a, header a { color: var(--accent); }
+  /* The print document is built alongside the on-screen results but
+     only ever shows on paper. Its content matches the markdown export. */
+  #print-doc { display: none; }
+  @media print {
+    main { display: none; }
+    #print-doc { display: block; color: #000000; font-size: 11pt; line-height: 1.45; }
+    #print-doc h1 { font-size: 20pt; margin: 0 0 0.5rem; }
+    #print-doc h2 { font-size: 14pt; margin: 1.2rem 0 0.4rem; }
+    #print-doc h3 { font-size: 12pt; margin: 0 0 0.3rem; }
+    #print-doc p { margin: 0.35rem 0; }
+    #print-doc table { border-collapse: collapse; width: 100%; margin: 0.5rem 0 1rem; }
+    #print-doc th, #print-doc td {
+      border: 1px solid #666666; padding: 0.3rem 0.45rem;
+      text-align: left; vertical-align: top; font-size: 10pt;
+    }
+    #print-doc section.threat { border-top: 1px solid #999999; margin-top: 1rem; break-inside: avoid; }
+    #print-doc ul { margin: 0.3rem 0; padding-left: 1.2rem; }
+  }
+  @page { margin: 18mm 15mm; }
 </style>
 </head>
 <body>
@@ -267,6 +286,7 @@
       <div class="buttons">
         <button id="export-markdown" class="primary" type="button">Export to markdown (download)</button>
         <button id="copy-markdown" type="button">Copy markdown</button>
+        <button id="print-pdf" type="button">Print / save as PDF</button>
         <button id="share-link" type="button">Share link (copy)</button>
       </div>
       <div id="results">
@@ -283,6 +303,8 @@
     and to no server.</p>
   </footer>
 </main>
+
+<div id="print-doc" aria-hidden="true"></div>
 
 <script src="engine.js"></script>
 <script>
@@ -364,6 +386,7 @@ var summaryLineEl = document.getElementById("summary-line");
 var summaryEl = document.getElementById("summary");
 var scorecardEl = document.getElementById("scorecard");
 var resultsEl = document.getElementById("results");
+var printDocEl = document.getElementById("print-doc");
 var specJsonEl = document.getElementById("spec-json");
 var modelJsonEl = document.getElementById("model-json");
 var currentModel = null;
@@ -640,6 +663,7 @@ function render() {
     summaryLineEl.textContent = "";
     summaryEl.textContent = "";
     scorecardEl.textContent = "";
+    printDocEl.textContent = "";
     resultsEl.textContent = "";
     resultsEl.appendChild(el("p", "empty", "I cannot build a threat model from this spec yet: " + err.message));
     setStatus("Spec error: " + err.message, true);
@@ -650,6 +674,7 @@ function render() {
 
 function renderModel(model) {
   currentModel = model;
+  renderPrintDoc(model);
   setStatus("", false);
   summaryLineEl.textContent = currentModel.summaryLine();
   summaryEl.textContent = "";
@@ -706,6 +731,87 @@ function renderModel(model) {
       card.appendChild(comp);
     }
     resultsEl.appendChild(card);
+  });
+}
+
+// The print document mirrors the markdown export exactly: title,
+// summary line, scorecard table, threats table, then one section
+// per threat. It is hidden on screen and is the only thing that
+// prints, so Print / Save as PDF produces a clean report.
+function renderPrintDoc(model) {
+  printDocEl.textContent = "";
+  printDocEl.appendChild(el("h1", "", "Threat model: " + model.architecture_name));
+  printDocEl.appendChild(el("p", "", model.summaryLine()));
+  printDocEl.appendChild(el("h2", "", "Scorecard"));
+  var scoreTable = el("table", "");
+  var scoreHead = el("thead", "");
+  var scoreHeadRow = el("tr", "");
+  ["Dimension", "Score", "Grade"].forEach(function (label) {
+    scoreHeadRow.appendChild(el("th", "", label));
+  });
+  scoreHead.appendChild(scoreHeadRow);
+  scoreTable.appendChild(scoreHead);
+  var scoreBody = el("tbody", "");
+  model.scorecard.dimensions.forEach(function (dim) {
+    var row = el("tr", "");
+    row.appendChild(el("td", "", dim.name));
+    row.appendChild(el("td", "", dim.score + "/100"));
+    row.appendChild(el("td", "", dim.grade));
+    scoreBody.appendChild(row);
+  });
+  var overallRow = el("tr", "");
+  var overallName = el("td", "");
+  overallName.appendChild(el("strong", "", "overall"));
+  overallRow.appendChild(overallName);
+  var overallScore = el("td", "");
+  overallScore.appendChild(el("strong", "", model.scorecard.overall + "/100"));
+  overallRow.appendChild(overallScore);
+  overallRow.appendChild(el("td", "", ""));
+  scoreBody.appendChild(overallRow);
+  scoreTable.appendChild(scoreBody);
+  printDocEl.appendChild(scoreTable);
+  printDocEl.appendChild(el("h2", "", "Threats"));
+  if (!model.threats.length) {
+    printDocEl.appendChild(el("p", "", "No threats found for this spec."));
+    return;
+  }
+  var table = el("table", "");
+  var head = el("thead", "");
+  var headRow = el("tr", "");
+  ["ID", "Severity", "STRIDE", "Threat", "Evidence"].forEach(function (label) {
+    headRow.appendChild(el("th", "", label));
+  });
+  head.appendChild(headRow);
+  table.appendChild(head);
+  var body = el("tbody", "");
+  model.threats.forEach(function (threat) {
+    var row = el("tr", "");
+    row.appendChild(el("td", "", threat.id));
+    row.appendChild(el("td", "", threat.severity));
+    row.appendChild(el("td", "", threat.stride));
+    row.appendChild(el("td", "", threat.title));
+    row.appendChild(el("td", "", threat.evidence));
+    body.appendChild(row);
+  });
+  table.appendChild(body);
+  printDocEl.appendChild(table);
+  model.threats.forEach(function (threat) {
+    var section = el("section", "threat");
+    section.appendChild(el("h3", "", threat.id + ": " + threat.title));
+    section.appendChild(el("p", "", "Severity: " + threat.severity + ". STRIDE: " + threat.stride + "."));
+    section.appendChild(el("p", "", threat.description));
+    section.appendChild(el("p", "", "Evidence: " + threat.evidence));
+    section.appendChild(el("p", "", "Mitigations:"));
+    var mit = el("ul", "");
+    threat.mitigations.forEach(function (m) { mit.appendChild(el("li", "", m)); });
+    section.appendChild(mit);
+    if (threat.companions.length) {
+      section.appendChild(el("p", "", "Companion tools:"));
+      var comp = el("ul", "");
+      threat.companions.forEach(function (c) { comp.appendChild(el("li", "", c.repo + ": " + c.helps)); });
+      section.appendChild(comp);
+    }
+    printDocEl.appendChild(section);
   });
 }
 
@@ -794,6 +900,10 @@ document.getElementById("export-markdown").addEventListener("click", function ()
 document.getElementById("copy-markdown").addEventListener("click", function () {
   if (!currentModel) { setStatus("Fix the spec first, then copy.", true); return; }
   copyText(currentModel.toMarkdown(), "Markdown copied.");
+});
+document.getElementById("print-pdf").addEventListener("click", function () {
+  if (!currentModel) { setStatus("Fix the spec first, then print.", true); return; }
+  window.print();
 });
 
 // Share links: the spec travels in the URL hash as base64url JSON.

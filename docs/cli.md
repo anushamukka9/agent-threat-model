@@ -7,6 +7,7 @@ harnesses that are not Python.
 agent-threat-model analyze spec.json                          # markdown report to stdout
 agent-threat-model analyze spec.json --format json            # machine readable
 agent-threat-model analyze spec.json --format text            # a compact summary
+agent-threat-model analyze spec.json --format html > report.html  # print-friendly page, for PDF
 agent-threat-model analyze spec.json --fail-on critical       # only critical findings fail
 agent-threat-model catalog                                    # the 23-rule catalog as a table
 agent-threat-model example                                    # the bundled vulnerable spec, as JSON
@@ -40,10 +41,14 @@ Details that matter:
 - `export` builds the model from a spec and writes the finished
   model as JSON (to `--output`, or to stdout). The export carries
   the spec under its `spec` key. `import` loads an exported model
-  and prints it in markdown, JSON, or text, with the same
+  and prints it in markdown, JSON, text, or HTML, with the same
   `--fail-on` exit behavior as `analyze`. Import never recomputes
   the model from the spec. The full contract is in
   [json-export.md](json-export.md).
+- The HTML format is one standalone print-friendly page with the
+  same content as the markdown report. Print it from a browser
+  and choose Save as PDF to get a PDF. See
+  [pdf-export.md](pdf-export.md).
 
 ## Exit codes
 

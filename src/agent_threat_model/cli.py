@@ -2,12 +2,12 @@
 
 Commands:
 
-- ``agent-threat-model analyze <spec.json> [--format markdown|json|text] [--fail-on LEVEL]``
+- ``agent-threat-model analyze <spec.json> [--format markdown|json|text|html] [--fail-on LEVEL]``
 - ``agent-threat-model catalog``
 - ``agent-threat-model example [--write PATH]``
 - ``agent-threat-model validate <spec.json>``
 - ``agent-threat-model export <spec.json> [--output MODEL.json]``
-- ``agent-threat-model import <model.json> [--format markdown|json|text] [--fail-on LEVEL]``
+- ``agent-threat-model import <model.json> [--format markdown|json|text|html] [--fail-on LEVEL]``
 
 Exit codes:
 
@@ -49,6 +49,8 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         print(model.to_json(), end="")
     elif args.format == "text":
         print(model.to_text(), end="")
+    elif args.format == "html":
+        print(model.to_html(), end="")
     else:
         print(model.to_markdown())
     threshold = SEVERITY_RANK[args.fail_on]
@@ -85,6 +87,8 @@ def _print_model(model: ThreatModel, fmt: str) -> None:
         print(model.to_json(), end="")
     elif fmt == "text":
         print(model.to_text(), end="")
+    elif fmt == "html":
+        print(model.to_html(), end="")
     else:
         print(model.to_markdown())
 
@@ -149,7 +153,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_analyze = sub.add_parser("analyze", help="analyze a spec and print the threat model")
     p_analyze.add_argument("spec", help="architecture spec JSON file")
-    p_analyze.add_argument("--format", choices=["markdown", "json", "text"], default="markdown")
+    p_analyze.add_argument(
+        "--format", choices=["markdown", "json", "text", "html"], default="markdown"
+    )
     p_analyze.add_argument(
         "--fail-on",
         choices=["critical", "high", "medium", "low"],
@@ -178,7 +184,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_import = sub.add_parser("import", help="import an exported threat model JSON and print it")
     p_import.add_argument("model", help="exported threat model JSON file")
-    p_import.add_argument("--format", choices=["markdown", "json", "text"], default="markdown")
+    p_import.add_argument(
+        "--format", choices=["markdown", "json", "text", "html"], default="markdown"
+    )
     p_import.add_argument(
         "--fail-on",
         choices=["critical", "high", "medium", "low"],

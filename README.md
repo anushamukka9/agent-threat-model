@@ -113,6 +113,14 @@ browser. It loads the bundled examples, shares a spec through a
 link hash, and needs no server or build step. How it maps to the
 spec and where its limits sit: [docs/canvas.md](docs/canvas.md).
 
+For reviews and filings, the canvas has a **Print / save as PDF**
+button: it prints a clean document whose content matches the
+markdown export, with none of the app around it. The Python side
+has the same page as `model.to_html()` and
+`analyze --format html`. There is no PDF library involved; the
+browser print dialog does the PDF part. Details and honest
+limits: [docs/pdf-export.md](docs/pdf-export.md).
+
 ## The STRIDE summary
 
 | Category | What it asks | Example rule |
