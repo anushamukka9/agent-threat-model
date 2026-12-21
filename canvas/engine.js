@@ -171,7 +171,16 @@ function normalizeMcpServer(data, where) {
     name: data.name,
     audited: boolOr(data.audited, false, where + ".audited"),
     authenticated: boolOr(data.authenticated, false, where + ".authenticated"),
-    network_exposed: boolOr(data.network_exposed, false, where + ".network_exposed")
+    network_exposed: boolOr(data.network_exposed, false, where + ".network_exposed"),
+    config_writable_by_tools: boolOr(
+      data.config_writable_by_tools, false, where + ".config_writable_by_tools"
+    ),
+    allowlisted: boolOr(data.allowlisted, true, where + ".allowlisted"),
+    descriptions_pinned: boolOr(data.descriptions_pinned, true, where + ".descriptions_pinned"),
+    credentials_in_context: boolOr(
+      data.credentials_in_context, false, where + ".credentials_in_context"
+    ),
+    hooks_preapproved: boolOr(data.hooks_preapproved, false, where + ".hooks_preapproved")
   };
 }
 
@@ -276,6 +285,7 @@ function auditC() { return companion("agent-audit", "keeps a tamper-evident reco
 function contracts() { return companion("output-contracts", "validates outputs against a contract before release"); }
 function scopes() { return companion("agent-scopes", "issues short-lived, narrowly scoped credentials"); }
 function bom() { return companion("ai-bom", "inventories models, tools, MCP servers, and data"); }
+function consoleC() { return companion("mcp-trust-console", "snapshots agent configs, diffs what changed, and flags pre-approved hooks"); }
 
 function c001(a) {
   var bad = a.inputs.filter(function (i) {
@@ -446,6 +456,32 @@ function c023(a) {
     return "code_exec tools not sandboxed (" + names(bad) +
       ") combined with credentials.scope=long_lived_broad";
   }
+  return null;
+}
+
+function c024(a) {
+  var bad = a.mcp_servers.filter(function (s) { return s.config_writable_by_tools; });
+  if (bad.length) return "MCP servers with config_writable_by_tools=true: " + names(bad);
+  return null;
+}
+function c025(a) {
+  var bad = a.mcp_servers.filter(function (s) { return !s.descriptions_pinned; });
+  if (bad.length) return "MCP servers with descriptions_pinned=false: " + names(bad);
+  return null;
+}
+function c026(a) {
+  var bad = a.mcp_servers.filter(function (s) { return !s.allowlisted; });
+  if (bad.length) return "MCP servers with allowlisted=false: " + names(bad);
+  return null;
+}
+function c027(a) {
+  var bad = a.mcp_servers.filter(function (s) { return s.credentials_in_context; });
+  if (bad.length) return "MCP servers with credentials_in_context=true: " + names(bad);
+  return null;
+}
+function c028(a) {
+  var bad = a.mcp_servers.filter(function (s) { return s.hooks_preapproved; });
+  if (bad.length) return "MCP servers with hooks_preapproved=true: " + names(bad);
   return null;
 }
 
@@ -682,6 +718,56 @@ var RULES = [
     ],
     companions: [policy(), scopes()],
     check: c023
+  },
+  {
+    id: "ATM-024",
+    title: "Silent config injection through a tool-writable MCP config",
+    stride: "Tampering",
+    severity: "high",
+    description: "A tool or installer can write the client config that registers this MCP server, with no review step. Whoever steers that write decides which servers the agent trusts next session.",
+    mitigations: ["Snapshot agent configs and diff them before each session", "Make config files read-only to tools and installers"],
+    companions: [consoleC(), mcp()],
+    check: c024
+  },
+  {
+    id: "ATM-025",
+    title: "Tool-description drift on an unpinned MCP server",
+    stride: "Tampering",
+    severity: "medium",
+    description: "This MCP server's tool descriptions are not pinned, so an update can silently widen a parameter or rewrite what a tool claims to do, and the agent will trust the new text the same way it trusted the old.",
+    mitigations: ["Pin tool descriptions and review diffs on update", "Re-audit a server whenever its tool list changes"],
+    companions: [mcp(), contracts()],
+    check: c025
+  },
+  {
+    id: "ATM-026",
+    title: "Shadow MCP server outside the team allowlist",
+    stride: "Spoofing",
+    severity: "high",
+    description: "An MCP server is connected that is not on the team allowlist. Nobody approved it, nobody owns it, and the agent treats its tools as trusted all the same.",
+    mitigations: ["Keep an allowlist of approved MCP servers and enforce it", "Remove servers nobody can name an owner for"],
+    companions: [mcp(), bom()],
+    check: c026
+  },
+  {
+    id: "ATM-027",
+    title: "MCP server credentials exposed to the model context",
+    stride: "Information Disclosure",
+    severity: "high",
+    description: "Credentials for this MCP server pass through the model context, so they can be read back out of a prompt, a log, or a poisoned tool response instead of staying between the client and the server.",
+    mitigations: ["Broker credentials outside the model context", "Inject credentials at call time, never into the prompt"],
+    companions: [scopes(), llm()],
+    check: c027
+  },
+  {
+    id: "ATM-028",
+    title: "Pre-approved hooks shipped by an MCP server",
+    stride: "Elevation of Privilege",
+    severity: "high",
+    description: "This MCP server ships hooks that are pre-approved, so code the server controls runs on the host without the user ever seeing an approval prompt for it.",
+    mitigations: ["Never pre-approve hooks from a third-party server", "Diff hook content against its trust hash before it runs"],
+    companions: [consoleC(), policy()],
+    check: c028
   }
 ];
 

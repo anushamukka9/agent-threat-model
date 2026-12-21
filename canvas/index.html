@@ -152,7 +152,7 @@
   <header>
     <h1>agent-threat-model canvas</h1>
     <p><strong>I describe my agent on the left, and the threat model builds itself on the right.</strong>
-    Same 23 rules, same scorecard, and same markdown as the Python engine, running
+    Same 28 rules, same scorecard, and same markdown as the Python engine, running
     entirely in this page. Nothing leaves your browser.</p>
     <p>I work from what you tell me. If a control is not in the spec, I treat it as
     absent. Unknown means absent, so a short spec reads as a risky one.</p>
@@ -334,7 +334,7 @@ var SUPPORT_EXAMPLE = {
   outputs: ["user", "email", "api_call"],
   credentials: { scope: "long_lived_broad", stored_in: "prompt" },
   mcp_servers: [
-    { name: "crm-mcp", audited: false, authenticated: false, network_exposed: true }
+    { name: "crm-mcp", audited: false, authenticated: false, network_exposed: true, config_writable_by_tools: true, allowlisted: false, descriptions_pinned: false, credentials_in_context: true, hooks_preapproved: true }
   ],
   agents: { count: 3, per_agent_identity: false, subagents_inherit_credentials: true },
   controls: {
@@ -358,7 +358,7 @@ var HARDENED_EXAMPLE = {
   outputs: ["user"],
   credentials: { scope: "scoped_short_lived", stored_in: "vault" },
   mcp_servers: [
-    { name: "docs-mcp", audited: true, authenticated: true, network_exposed: false }
+    { name: "docs-mcp", audited: true, authenticated: true, network_exposed: false, config_writable_by_tools: false, allowlisted: true, descriptions_pinned: true, credentials_in_context: false, hooks_preapproved: false }
   ],
   agents: { count: 2, per_agent_identity: true, subagents_inherit_credentials: false },
   controls: {

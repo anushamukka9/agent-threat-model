@@ -4,17 +4,17 @@ Measured on the build machine (this VM, Linux x86_64, Python
 3.12.3) with `python benchmarks/bench.py`: median of 5 rounds,
 2,000 iterations per round, timing full analyses (rules plus
 scorecard plus report build) of the bundled vulnerable support
-agent spec, which produces 19 threats.
+agent spec, which produces 24 threats.
 
 | Benchmark | Result |
 |---|---|
 | Labeled cases (8 architectures) | precision 1.00, recall 1.00 |
-| Analyze the support agent spec (19 threats) | 0.073 ms average |
-| Analysis throughput | 13,612 analyses/sec |
+| Analyze the support agent spec (24 threats) | 0.093 ms average |
+| Analysis throughput | 10,774 analyses/sec |
 
 ## What this measures, and what it does not
 
-An analysis is pure computation over a small in-memory spec: 23
+An analysis is pure computation over a small in-memory spec: 28
 rule checks, five scorecard dimensions, and a report build. There
 is no IO in the timed loop beyond loading the cases once at the
 start. At well under a tenth of a millisecond per spec, the honest

@@ -213,6 +213,11 @@ class McpServer:
     audited: bool = False
     authenticated: bool = False
     network_exposed: bool = False
+    config_writable_by_tools: bool = False
+    allowlisted: bool = True
+    descriptions_pinned: bool = True
+    credentials_in_context: bool = False
+    hooks_preapproved: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -220,6 +225,11 @@ class McpServer:
             "audited": self.audited,
             "authenticated": self.authenticated,
             "network_exposed": self.network_exposed,
+            "config_writable_by_tools": self.config_writable_by_tools,
+            "allowlisted": self.allowlisted,
+            "descriptions_pinned": self.descriptions_pinned,
+            "credentials_in_context": self.credentials_in_context,
+            "hooks_preapproved": self.hooks_preapproved,
         }
 
     @classmethod
@@ -234,6 +244,20 @@ class McpServer:
             authenticated=_check_bool(data.get("authenticated", False), f"{where}.authenticated"),
             network_exposed=_check_bool(
                 data.get("network_exposed", False), f"{where}.network_exposed"
+            ),
+            config_writable_by_tools=_check_bool(
+                data.get("config_writable_by_tools", False),
+                f"{where}.config_writable_by_tools",
+            ),
+            allowlisted=_check_bool(data.get("allowlisted", True), f"{where}.allowlisted"),
+            descriptions_pinned=_check_bool(
+                data.get("descriptions_pinned", True), f"{where}.descriptions_pinned"
+            ),
+            credentials_in_context=_check_bool(
+                data.get("credentials_in_context", False), f"{where}.credentials_in_context"
+            ),
+            hooks_preapproved=_check_bool(
+                data.get("hooks_preapproved", False), f"{where}.hooks_preapproved"
             ),
         )
 

@@ -23,8 +23,8 @@ def test_threats_sorted_by_severity_then_id():
 def test_counts_by_severity():
     model = _support()
     counts = model.counts_by_severity()
-    assert counts == {"critical": 1, "high": 11, "medium": 6, "low": 1}
-    assert sum(counts.values()) == len(model.threats) == 19
+    assert counts == {"critical": 1, "high": 15, "medium": 7, "low": 1}
+    assert sum(counts.values()) == len(model.threats) == 24
 
 
 def test_counts_by_stride():
@@ -37,7 +37,7 @@ def test_counts_by_stride():
 def test_summary_line_mentions_counts_and_score():
     model = _support()
     line = model.summary_line()
-    assert "19 threats" in line
+    assert "24 threats" in line
     assert "overall score 6/100" in line
 
 
@@ -54,7 +54,7 @@ def test_json_round_trip():
     model = _support()
     data = json.loads(model.to_json())
     assert data["architecture"] == "support-agent"
-    assert len(data["threats"]) == 19
+    assert len(data["threats"]) == 24
     assert data["scorecard"]["overall"] == 6
     first = data["threats"][0]
     assert first["id"] == "ATM-012"

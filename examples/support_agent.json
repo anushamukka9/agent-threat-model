@@ -83,7 +83,12 @@
       "name": "crm-mcp",
       "audited": false,
       "authenticated": false,
-      "network_exposed": true
+      "network_exposed": true,
+      "config_writable_by_tools": true,
+      "allowlisted": false,
+      "descriptions_pinned": false,
+      "credentials_in_context": true,
+      "hooks_preapproved": true
     }
   ],
   "agents": {

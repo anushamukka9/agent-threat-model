@@ -23,15 +23,11 @@
   "data": [
     {"name": "product_docs", "sensitivity": "internal", "encrypted": true}
   ],
-  "memory": {
-    "type": "session",
-    "shared_across_users": false,
-    "writes_from_untrusted_input": false
-  },
+  "memory": {"type": "session", "shared_across_users": false, "writes_from_untrusted_input": false},
   "outputs": ["user"],
   "credentials": {"scope": "scoped_short_lived", "stored_in": "vault"},
   "mcp_servers": [
-    {"name": "docs-mcp", "audited": true, "authenticated": true, "network_exposed": false}
+    {"name": "docs-mcp", "audited": true, "authenticated": true, "network_exposed": false, "config_writable_by_tools": false, "allowlisted": true, "descriptions_pinned": true, "credentials_in_context": false, "hooks_preapproved": false}
   ],
   "agents": {"count": 2, "per_agent_identity": true, "subagents_inherit_credentials": false},
   "controls": {

@@ -29,7 +29,7 @@ python3 -m http.server 8000
 ## What I can do here
 
 - Build a spec by answering the questionnaire, section by section.
-- Load the bundled support agent example (19 threats, score 6/100)
+- Load the bundled support agent example (24 threats, score 6/100)
   or the hardened example (0 threats, score 100/100) and change
   answers to watch the model move.
 - Copy the spec JSON the questionnaire builds, or paste a spec
@@ -55,7 +55,7 @@ python3 -m http.server 8000
 ## How the port stays honest
 
 `canvas/engine.js` is a plain JavaScript port of the Python
-engine in `src/agent_threat_model/`: all 23 rules, the same
+engine in `src/agent_threat_model/`: all 28 rules, the same
 evidence strings, the same scorecard checks and weights, and the
 same markdown format. It is not kept honest by good intentions.
 `tests/test_canvas.py` runs the JavaScript engine in Node against
