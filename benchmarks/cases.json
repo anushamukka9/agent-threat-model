@@ -87,7 +87,12 @@
             "name": "crm-mcp",
             "audited": false,
             "authenticated": false,
-            "network_exposed": true
+            "network_exposed": true,
+            "config_writable_by_tools": true,
+            "allowlisted": false,
+            "descriptions_pinned": false,
+            "credentials_in_context": true,
+            "hooks_preapproved": true
           }
         ],
         "agents": {
@@ -126,7 +131,12 @@
         "ATM-018",
         "ATM-019",
         "ATM-020",
-        "ATM-022"
+        "ATM-022",
+        "ATM-024",
+        "ATM-025",
+        "ATM-026",
+        "ATM-027",
+        "ATM-028"
       ]
     },
     {
@@ -488,13 +498,15 @@
             "name": "notes-mcp",
             "audited": false,
             "authenticated": true,
-            "network_exposed": false
+            "network_exposed": false,
+            "allowlisted": false
           },
           {
             "name": "public-mcp",
             "audited": true,
             "authenticated": false,
-            "network_exposed": true
+            "network_exposed": true,
+            "descriptions_pinned": false
           }
         ],
         "agents": {
@@ -517,7 +529,9 @@
       "expected_threat_ids": [
         "ATM-002",
         "ATM-011",
-        "ATM-012"
+        "ATM-012",
+        "ATM-025",
+        "ATM-026"
       ]
     },
     {

@@ -74,6 +74,11 @@ TRIGGERS = {
     "ATM-022": lambda s: s["tools"].append(
         _tool(name="db", capabilities=["write", "database"], authenticated=False)
     ),
+    "ATM-024": lambda s: s["mcp_servers"][0].update(config_writable_by_tools=True),
+    "ATM-025": lambda s: s["mcp_servers"][0].update(descriptions_pinned=False),
+    "ATM-026": lambda s: s["mcp_servers"][0].update(allowlisted=False),
+    "ATM-027": lambda s: s["mcp_servers"][0].update(credentials_in_context=True),
+    "ATM-028": lambda s: s["mcp_servers"][0].update(hooks_preapproved=True),
     "ATM-023": lambda s: (
         s["tools"].append(_tool(name="shell", capabilities=["code_exec"], sandboxed=False)),
         s["credentials"].update(scope="long_lived_broad"),

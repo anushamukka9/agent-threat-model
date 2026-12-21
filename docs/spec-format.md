@@ -84,7 +84,18 @@ A list drawn from: `user`, `email`, `api_call`, `code_change`,
 
 Each entry: `name` (required string), `audited` (bool, default
 false), `authenticated` (bool, default false), `network_exposed`
-(bool, default false).
+(bool, default false), plus five MCP threat pack fields:
+`config_writable_by_tools` (bool, default false: a tool or
+installer can write the client config that registers this server),
+`allowlisted` (bool, default true: the server is on the team
+allowlist), `descriptions_pinned` (bool, default true: tool
+descriptions are pinned and reviewed on change),
+`credentials_in_context` (bool, default false: the server's
+credentials pass through the model context), and
+`hooks_preapproved` (bool, default false: hooks shipped by the
+server run without an approval prompt). Specs written before the
+pack existed keep their old results, because the new fields
+default to the safe state.
 
 ## Agents
 

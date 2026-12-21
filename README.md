@@ -27,7 +27,7 @@ from agent_threat_model import Architecture, build_threat_model
 arch = Architecture.from_json_file("my-agent.json")
 model = build_threat_model(arch)
 print(model.summary_line())
-# 19 threats: 1 critical, 11 high, 6 medium, 1 low; overall score 6/100
+# 24 threats: 1 critical, 15 high, 7 medium, 1 low; overall score 6/100
 print(model.to_markdown())
 ```
 
@@ -72,8 +72,8 @@ Three steps, all plain:
    control is not in the spec, the engine assumes it is absent.
    Unknown means absent, fail-closed, and the limitations doc
    says so.
-2. **Rules.** A catalog of 23 deterministic rules (ATM-001 to
-   ATM-023), each with a STRIDE category, a severity, an evidence
+2. **Rules.** A catalog of 28 deterministic rules (ATM-001 to
+   ATM-028), each with a STRIDE category, a severity, an evidence
    string built from your actual spec values, mitigations, and
    the companion repo that helps with that threat. The full
    catalog is in [docs/threat-catalog.md](docs/threat-catalog.md).
@@ -141,7 +141,7 @@ in its prompt, connects an unaudited and network-exposed MCP
 server, and has almost no controls on. The engine finds:
 
 ```text
-19 threats: 1 critical, 11 high, 6 medium, 1 low; overall score 6/100
+24 threats: 1 critical, 15 high, 7 medium, 1 low; overall score 6/100
 
 inventory:        30/100 (missing)
 identity:          0/100 (missing)
@@ -168,8 +168,8 @@ support bot to a hardened enterprise agent:
 | Benchmark | Result |
 |---|---|
 | Labeled cases (8 architectures) | precision 1.00, recall 1.00 |
-| Analyze the support agent spec (19 threats) | 0.073 ms average |
-| Analysis throughput | 13,612 analyses/sec |
+| Analyze the support agent spec (24 threats) | 0.093 ms average |
+| Analysis throughput | 10,774 analyses/sec |
 
 The labeled cases are the point: each one lists the exact threat
 ids a careful reader would expect, the hardened case expects zero,
@@ -185,7 +185,7 @@ is cheap enough to run on every change, which is where it belongs.
   treated as a control you do not have. That errs toward more
   findings, on purpose.
 - **STRIDE is a lens, not a proof.** Zero findings means this spec
-  triggers none of the 23 rules. It does not mean the agent is safe.
+  triggers none of the 28 rules. It does not mean the agent is safe.
 - **No runtime behavior.** This flags the architecture that makes
   prompt injection likely and damaging. Whether a guard catches a
   given payload is a runtime question.
@@ -209,6 +209,7 @@ This is one of a small suite of agent security tools I build and maintain. Each 
 - [agent-scopes](https://github.com/anushamukka9/agent-scopes) issues short-lived, task-scoped credentials.
 - [agent-redteam](https://github.com/anushamukka9/agent-redteam) runs adversarial checks against agents.
 - [ai-bom](https://github.com/anushamukka9/ai-bom) inventories what an agent is made of.
+- [mcp-trust-console](https://github.com/anushamukka9/mcp-trust-console) snapshots agent configs and shows what changed.
 
 ## Contributing
 

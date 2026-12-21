@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CANVAS = ROOT / "canvas"
 EM_DASH = "\u2014"
 
-RULE_IDS = [f"ATM-{n:03d}" for n in range(1, 24)]
+RULE_IDS = [f"ATM-{n:03d}" for n in range(1, 29)]
 
 NODE_HARNESS = """
 const fs = require("fs");
@@ -39,7 +39,7 @@ const support = JSON.parse(
 );
 const supportModel = ATM.buildThreatModel(support);
 const expectedSummary =
-  "19 threats: 1 critical, 11 high, 6 medium, 1 low; overall score 6/100";
+  "24 threats: 1 critical, 15 high, 7 medium, 1 low; overall score 6/100";
 if (supportModel.summaryLine() !== expectedSummary) {
   throw new Error("support summary: " + supportModel.summaryLine());
 }

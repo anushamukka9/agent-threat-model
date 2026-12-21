@@ -30,6 +30,11 @@ triggered the rule, so each finding can be checked by hand.
 | ATM-021 | high | Information Disclosure | Retrieved documents can carry sensitive data out |
 | ATM-022 | high | Spoofing | Unauthenticated tool can write or reach a database |
 | ATM-023 | critical | Elevation of Privilege | Unsandboxed code execution with broad credentials |
+| ATM-024 | high | Tampering | Silent config injection through a tool-writable MCP config |
+| ATM-025 | medium | Tampering | Tool-description drift on an unpinned MCP server |
+| ATM-026 | high | Spoofing | Shadow MCP server outside the team allowlist |
+| ATM-027 | high | Information Disclosure | MCP server credentials exposed to the model context |
+| ATM-028 | high | Elevation of Privilege | Pre-approved hooks shipped by an MCP server |
 
 ## ATM-001: Prompt injection through unguarded untrusted input
 
@@ -306,3 +311,63 @@ Mitigations:
 - Replace broad credentials with scoped, short-lived ones
 
 Companion tools: agent-policy-kit (enforces a policy gate on tool calls), agent-scopes (issues short-lived, narrowly scoped credentials)
+
+## ATM-024: Silent config injection through a tool-writable MCP config
+
+Severity: high. STRIDE: Tampering.
+
+A tool or installer can write the client config that registers this MCP server, with no review step. Whoever steers that write decides which servers the agent trusts next session.
+
+Mitigations:
+- Snapshot agent configs and diff them before each session
+- Make config files read-only to tools and installers
+
+Companion tools: mcp-trust-console (snapshots agent configs, diffs what changed, and flags pre-approved hooks), mcp-audit (audits MCP server surfaces, tools, and permissions)
+
+## ATM-025: Tool-description drift on an unpinned MCP server
+
+Severity: medium. STRIDE: Tampering.
+
+This MCP server's tool descriptions are not pinned, so an update can silently widen a parameter or rewrite what a tool claims to do, and the agent will trust the new text the same way it trusted the old.
+
+Mitigations:
+- Pin tool descriptions and review diffs on update
+- Re-audit a server whenever its tool list changes
+
+Companion tools: mcp-audit (audits MCP server surfaces, tools, and permissions), output-contracts (validates outputs against a contract before release)
+
+## ATM-026: Shadow MCP server outside the team allowlist
+
+Severity: high. STRIDE: Spoofing.
+
+An MCP server is connected that is not on the team allowlist. Nobody approved it, nobody owns it, and the agent treats its tools as trusted all the same.
+
+Mitigations:
+- Keep an allowlist of approved MCP servers and enforce it
+- Remove servers nobody can name an owner for
+
+Companion tools: mcp-audit (audits MCP server surfaces, tools, and permissions), ai-bom (inventories models, tools, MCP servers, and data)
+
+## ATM-027: MCP server credentials exposed to the model context
+
+Severity: high. STRIDE: Information Disclosure.
+
+Credentials for this MCP server pass through the model context, so they can be read back out of a prompt, a log, or a poisoned tool response instead of staying between the client and the server.
+
+Mitigations:
+- Broker credentials outside the model context
+- Inject credentials at call time, never into the prompt
+
+Companion tools: agent-scopes (issues short-lived, narrowly scoped credentials), llm-sentinel (screens untrusted input before it reaches the model)
+
+## ATM-028: Pre-approved hooks shipped by an MCP server
+
+Severity: high. STRIDE: Elevation of Privilege.
+
+This MCP server ships hooks that are pre-approved, so code the server controls runs on the host without the user ever seeing an approval prompt for it.
+
+Mitigations:
+- Never pre-approve hooks from a third-party server
+- Diff hook content against its trust hash before it runs
+
+Companion tools: mcp-trust-console (snapshots agent configs, diffs what changed, and flags pre-approved hooks), agent-policy-kit (enforces a policy gate on tool calls)

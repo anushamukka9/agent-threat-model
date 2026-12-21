@@ -40,7 +40,7 @@ agent-threat-model analyze examples/support_agent.json
 agent-threat-model analyze examples/hardened_agent.json
 ```
 
-The support agent produces 19 threats and an overall score of
+The support agent produces 24 threats and an overall score of
 6/100. The hardened agent produces zero threats and 100/100. Your
 own spec will land somewhere between those two, and the report
 shows its work either way.
@@ -57,7 +57,7 @@ one section at a time, re-running analyze as you go.
 
 - [spec-format.md](spec-format.md): every field, enum, and default,
   including the unknown-means-absent rule.
-- [threat-catalog.md](threat-catalog.md): all 23 rules, what
+- [threat-catalog.md](threat-catalog.md): all 28 rules, what
   triggers each one, and the mitigations.
 - [scorecard.md](scorecard.md): the five dimensions and their checks.
 - [cli.md](cli.md): the commands and their exit codes.

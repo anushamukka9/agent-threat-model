@@ -19,7 +19,7 @@ hard way.
   and the mapping chosen here is a judgment call, documented per
   rule in the catalog. A threat model with no findings is not a
   proof that an agent is safe. It is a statement that this spec
-  triggers none of these 23 rules.
+  triggers none of these 28 rules.
 - **No runtime behavior.** Prompt injection is a runtime event.
   This tool flags the architecture that makes it likely and
   damaging: unguarded input, broad tools, lasting credentials. It

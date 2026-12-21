@@ -63,7 +63,7 @@ def test_catalog(capsys):
     out = capsys.readouterr().out
     assert "ATM-001" in out
     assert "ATM-023" in out
-    assert "23 rules" in out
+    assert "28 rules" in out
 
 
 def test_example_prints_spec(capsys):

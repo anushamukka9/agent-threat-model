@@ -282,6 +282,41 @@ def _c023(a: Architecture) -> str | None:
     return None
 
 
+def _c024(a: Architecture) -> str | None:
+    bad = [s for s in a.mcp_servers if s.config_writable_by_tools]
+    if bad:
+        return f"MCP servers with config_writable_by_tools=true: {_names(bad)}"
+    return None
+
+
+def _c025(a: Architecture) -> str | None:
+    bad = [s for s in a.mcp_servers if not s.descriptions_pinned]
+    if bad:
+        return f"MCP servers with descriptions_pinned=false: {_names(bad)}"
+    return None
+
+
+def _c026(a: Architecture) -> str | None:
+    bad = [s for s in a.mcp_servers if not s.allowlisted]
+    if bad:
+        return f"MCP servers with allowlisted=false: {_names(bad)}"
+    return None
+
+
+def _c027(a: Architecture) -> str | None:
+    bad = [s for s in a.mcp_servers if s.credentials_in_context]
+    if bad:
+        return f"MCP servers with credentials_in_context=true: {_names(bad)}"
+    return None
+
+
+def _c028(a: Architecture) -> str | None:
+    bad = [s for s in a.mcp_servers if s.hooks_preapproved]
+    if bad:
+        return f"MCP servers with hooks_preapproved=true: {_names(bad)}"
+    return None
+
+
 def _llm() -> Companion:
     return Companion("llm-sentinel", "screens untrusted input before it reaches the model")
 
@@ -308,6 +343,13 @@ def _contracts() -> Companion:
 
 def _scopes() -> Companion:
     return Companion("agent-scopes", "issues short-lived, narrowly scoped credentials")
+
+
+def _console() -> Companion:
+    return Companion(
+        "mcp-trust-console",
+        "snapshots agent configs, diffs what changed, and flags pre-approved hooks",
+    )
 
 
 def _bom() -> Companion:
@@ -573,6 +615,81 @@ RULES: list[Rule] = [
         ],
         [_policy(), _scopes()],
         _c023,
+    ),
+    Rule(
+        "ATM-024",
+        "Silent config injection through a tool-writable MCP config",
+        "Tampering",
+        "high",
+        "A tool or installer can write the client config that registers this "
+        "MCP server, with no review step. Whoever steers that write decides "
+        "which servers the agent trusts next session.",
+        [
+            "Snapshot agent configs and diff them before each session",
+            "Make config files read-only to tools and installers",
+        ],
+        [_console(), _mcp()],
+        _c024,
+    ),
+    Rule(
+        "ATM-025",
+        "Tool-description drift on an unpinned MCP server",
+        "Tampering",
+        "medium",
+        "This MCP server's tool descriptions are not pinned, so an update can "
+        "silently widen a parameter or rewrite what a tool claims to do, and "
+        "the agent will trust the new text the same way it trusted the old.",
+        [
+            "Pin tool descriptions and review diffs on update",
+            "Re-audit a server whenever its tool list changes",
+        ],
+        [_mcp(), _contracts()],
+        _c025,
+    ),
+    Rule(
+        "ATM-026",
+        "Shadow MCP server outside the team allowlist",
+        "Spoofing",
+        "high",
+        "An MCP server is connected that is not on the team allowlist. Nobody "
+        "approved it, nobody owns it, and the agent treats its tools as "
+        "trusted all the same.",
+        [
+            "Keep an allowlist of approved MCP servers and enforce it",
+            "Remove servers nobody can name an owner for",
+        ],
+        [_mcp(), _bom()],
+        _c026,
+    ),
+    Rule(
+        "ATM-027",
+        "MCP server credentials exposed to the model context",
+        "Information Disclosure",
+        "high",
+        "Credentials for this MCP server pass through the model context, so "
+        "they can be read back out of a prompt, a log, or a poisoned tool "
+        "response instead of staying between the client and the server.",
+        [
+            "Broker credentials outside the model context",
+            "Inject credentials at call time, never into the prompt",
+        ],
+        [_scopes(), _llm()],
+        _c027,
+    ),
+    Rule(
+        "ATM-028",
+        "Pre-approved hooks shipped by an MCP server",
+        "Elevation of Privilege",
+        "high",
+        "This MCP server ships hooks that are pre-approved, so code the server "
+        "controls runs on the host without the user ever seeing an approval "
+        "prompt for it.",
+        [
+            "Never pre-approve hooks from a third-party server",
+            "Diff hook content against its trust hash before it runs",
+        ],
+        [_console(), _policy()],
+        _c028,
     ),
 ]
 
